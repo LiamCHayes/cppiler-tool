@@ -1,6 +1,5 @@
 # Plan
 
-1. **Parser and fixtures.** Turn GCC text into diagnostics with include chains, template chains and notes.
 2. **Model.** Choose the line to open, group duplicates with a count, sort errors first, filter by severity, and resolve relative paths when the build runs in another directory.
 3. **Plain list.** Print the diagnostics to stdout, so the tool is useful before the UI exists.
 4. **Interactive list.** Move with j/k, expand notes, filter by severity.
