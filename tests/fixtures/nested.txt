@@ -1,0 +1,35 @@
+In file included from /usr/include/c++/15/algorithm:63,
+                 from std_sort.cpp:1:
+/usr/include/c++/15/bits/stl_algo.h: In instantiation of ‘constexpr void std::__sort(_RandomAccessIterator, _RandomAccessIterator, _Compare) [with _RandomAccessIterator = _List_iterator<int>; _Compare = __gnu_cxx::__ops::_Iter_less_iter]’:
+required from ‘constexpr void std::sort(_RAIter, _RAIter) [with _RAIter = _List_iterator<int>]’
+/usr/include/c++/15/bits/stl_algo.h:4841:18:   
+ 4841 |       std::__sort(__first, __last, __gnu_cxx::__ops::__iter_less_iter());
+      |       ~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+required from here
+std_sort.cpp:6:14:   
+    6 |     std::sort(numbers.begin(), numbers.end());
+      |     ~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/usr/include/c++/15/bits/stl_algo.h:1907:50: error: no match for ‘operator-’ (operand types are ‘std::_List_iterator<int>’ and ‘std::_List_iterator<int>’)
+ 1907 |                                 std::__lg(__last - __first) * 2,
+      |                                           ~~~~~~~^~~~~~~~~
+  • there are 2 candidates
+In file included from /usr/include/c++/15/bits/stl_algobase.h:67,
+                 from /usr/include/c++/15/algorithm:62:
+    • candidate 1: ‘template<class _IteratorL, class _IteratorR> constexpr decltype ((__y.base() - __x.base())) std::operator-(const reverse_iterator<_IteratorL>&, const reverse_iterator<_IteratorR>&)’
+      /usr/include/c++/15/bits/stl_iterator.h:620:5:
+        620 |     operator-(const reverse_iterator<_IteratorL>& __x,
+            |     ^~~~~~~~
+      • template argument deduction/substitution failed:
+        •   ‘std::_List_iterator<int>’ is not derived from ‘const std::reverse_iterator<_IteratorL>’
+          /usr/include/c++/15/bits/stl_algo.h:1907:50:
+           1907 |                                 std::__lg(__last - __first) * 2,
+                |                                           ~~~~~~~^~~~~~~~~
+    • candidate 2: ‘template<class _IteratorL, class _IteratorR> constexpr decltype ((__x.base() - __y.base())) std::operator-(const move_iterator<_IteratorL>&, const move_iterator<_IteratorR>&)’
+      /usr/include/c++/15/bits/stl_iterator.h:1785:5:
+       1785 |     operator-(const move_iterator<_IteratorL>& __x,
+            |     ^~~~~~~~
+      • template argument deduction/substitution failed:
+        •   ‘std::_List_iterator<int>’ is not derived from ‘const std::move_iterator<_IteratorL>’
+          /usr/include/c++/15/bits/stl_algo.h:1907:50:
+           1907 |                                 std::__lg(__last - __first) * 2,
+                |                                           ~~~~~~~^~~~~~~~~

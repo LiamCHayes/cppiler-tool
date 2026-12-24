@@ -1,0 +1,7 @@
+own_template.cpp: In instantiation of ‘int size_of(T) [with T = int]’:
+own_template.cpp:7:19:   required from here
+    7 |     return size_of(3);
+      |            ~~~~~~~^~~
+own_template.cpp:3:18: error: request for member ‘size’ in ‘value’, which is of non-class type ‘int’
+    3 |     return value.size();
+      |            ~~~~~~^~~~

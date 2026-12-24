@@ -1,0 +1,8 @@
+[package]
+name = "cppiler"
+version = "0.1.0"
+edition = "2024"
+description = "A terminal tool that makes C++ compile errors easier to work through"
+publish = false
+
+[dependencies]

@@ -1,0 +1,13 @@
+In file included from /usr/include/string.h:580,
+                 from /usr/include/c++/15/cstring:48,
+                 from inlined.cpp:1:
+In function ‘char* strcpy(char*, const char*)’,
+    inlined from ‘void fill(char*)’ at inlined.cpp:6:16,
+    inlined from ‘int main()’ at inlined.cpp:11:9:
+/usr/include/x86_64-linux-gnu/bits/string_fortified.h:93:33: warning: ‘void* __builtin___memcpy_chk(void*, const void*, long unsigned int, long unsigned int)’ forming offset [4, 12] is out of the bounds [0, 4] of object ‘small’ with type ‘char [4]’ [-Warray-bounds=]
+   93 |   return __builtin___strcpy_chk (__dest, __src, __glibc_objsize (__dest));
+      |          ~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+inlined.cpp: In function ‘int main()’:
+inlined.cpp:10:10: note: ‘small’ declared here
+   10 |     char small[4];
+      |          ^~~~~

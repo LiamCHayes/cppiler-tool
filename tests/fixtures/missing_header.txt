@@ -1,0 +1,4 @@
+missing_header.cpp:1:10: fatal error: does_not_exist.h: No such file or directory
+    1 | #include "does_not_exist.h"
+      |          ^~~~~~~~~~~~~~~~~~
+compilation terminated.

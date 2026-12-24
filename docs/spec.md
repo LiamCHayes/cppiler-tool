@@ -1,0 +1,50 @@
+# Spec: cppiler tool
+
+## Problem
+C++ compile errors are long and noisy. Goal is to reduce the amount of key strokes it takes to navigate to the location of the error in the source code, copy the error to the clipboard, and also copy the supporting context to debug.
+
+## User
+A C++ developer on Linux who works in the terminal with GCC.
+
+## Features
+1. Pipe GCC's plain text output to this tool from the terminal: `cmake --build build 2>&1 | cppiler`. Other build output is ignored, so this works whether the build tool prints diagnostics to stdout (Ninja) or stderr (Make).
+2. Group diagnostics that have the same message and location, with a count.
+3. Collapse notes (template and include chains) under their parent.
+4. Press Enter to open the line in the user's code that caused the error in nvim. This is the first of these that is in the user's code:
+   1. The error location.
+   2. The nearest "required from" line.
+   3. The nearest include line.
+
+   If none are, open the error location. "User's code" means outside the compiler's system header directories.
+
+   Also copy the error, its original location, the full include and template chains, and file context to the clipboard.
+5. Filter by severity.
+
+## Non-goals
+- Running or replacing the build system.
+- Editing or auto-fixing code.
+- Linker or CMake errors.
+- Clang, for the first version. It lays out notes and template chains differently from GCC.
+- MSVC, Windows or macOS.
+- AI explanations of errors.
+
+## Behavior
+- Errors sort before warnings, otherwise keep compiler order.
+- Input can hold output from many compiled files, mixed with other build output.
+- Unrecognized lines are ignored and invalid UTF-8 is replaced. Malformed input never crashes the tool.
+- GCC messages are expected in English.
+- A missing source file still lists the diagnostic.
+- No diagnostics: say so and exit cleanly.
+
+## Done means
+- Works on fixtures from GCC, covering both the GCC 15 layout and GCC 16's nested layout.
+- Misusing `std::sort` opens the user's call, not a standard library header.
+- Handles 1,000 diagnostics without noticeable lag.
+- Every error in the template fixture is readable without scrolling through its notes.
+- README explains how to pipe a build into the tool, and recommends `make -O` for parallel Make builds so that output from different files isn't interleaved.
+
+## Testing
+- `tests/fixtures/` holds small C++ sources and the compiler output captured from them. `tests/fixtures/regenerate.sh` recaptures it.
+- Tests run against the captured output, so they don't need a compiler.
+- During development, run the tool on any fixture: `cargo run -- < tests/fixtures/<name>.txt`.
+

@@ -1,0 +1,23 @@
+In file included from repeated.cpp:1:
+repeated.h: In function ‘int first()’:
+repeated.h:8:29: error: ‘nope_one’ was not declared in this scope
+    8 | inline int first() { return nope_one; }
+      |                             ^~~~~~~~
+repeated.h: In function ‘int second()’:
+repeated.h:9:30: error: ‘nope_two’ was not declared in this scope
+    9 | inline int second() { return nope_two; }
+      |                              ^~~~~~~~
+repeated.cpp: In function ‘int after()’:
+repeated.cpp:7:22: error: ‘nope_three’ was not declared in this scope
+    7 | int after() { return nope_three; }
+      |                      ^~~~~~~~~~
+repeated.h: In instantiation of ‘int measure(T) [with T = int]’:
+repeated.cpp:4:19:   required from here
+    4 |     return measure(3);
+      |            ~~~~~~~^~~
+repeated.h:3:19: error: request for member ‘size’ in ‘value’, which is of non-class type ‘int’
+    3 |     int a = value.size();
+      |             ~~~~~~^~~~
+repeated.h:4:19: error: request for member ‘length’ in ‘value’, which is of non-class type ‘int’
+    4 |     int b = value.length();
+      |             ~~~~~~^~~~~~

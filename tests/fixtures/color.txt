@@ -1,0 +1,29 @@
+In file included from [01m[K/usr/include/c++/15/algorithm:63[m[K,
+                 from [01m[Kstd_sort.cpp:1[m[K:
+/usr/include/c++/15/bits/stl_algo.h: In instantiation of ‘[01m[Kconstexpr void std::[01;32m[K__sort[m[K(_RandomAccessIterator, _RandomAccessIterator, _Compare) [35m[K[with _RandomAccessIterator = _List_iterator<int>; _Compare = __gnu_cxx::__ops::_Iter_less_iter][m[K[m[K’:
+[01m[K/usr/include/c++/15/bits/stl_algo.h:4841:18:[m[K   required from ‘[01m[Kconstexpr void std::[01;32m[Ksort[m[K(_RAIter, _RAIter) [35m[K[with _RAIter = _List_iterator<int>][m[K[m[K’
+ 4841 |       [01;36m[Kstd::__sort(__first, __last, __gnu_cxx::__ops::__iter_less_iter())[m[K;
+      |       [01;36m[K~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[m[K
+[01m[Kstd_sort.cpp:6:14:[m[K   required from here
+    6 |     [01;36m[Kstd::sort(numbers.begin(), numbers.end())[m[K;
+      |     [01;36m[K~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[m[K
+[01m[K/usr/include/c++/15/bits/stl_algo.h:1907:50:[m[K [01;31m[Kerror: [m[Kno match for ‘[01m[Koperator-[m[K’ (operand types are ‘[01m[K[01;32m[Kstd::_List_iterator<int>[m[K[m[K’[m[K and ‘[01m[K[01;34m[Kstd::_List_iterator<int>[m[K[m[K’[m[K)
+ 1907 |                                 std::__lg([01;31m[K__last - __first[m[K) * 2,
+      |                                           [01;31m[K~~~~~~~^~~~~~~~~[m[K
+[01m[K/usr/include/c++/15/bits/stl_algo.h:1907:50:[m[K [01;36m[Knote: [m[Kthere are 2 candidates
+In file included from [01m[K/usr/include/c++/15/bits/stl_algobase.h:67[m[K,
+                 from [01m[K/usr/include/c++/15/algorithm:62[m[K:
+[01m[K/usr/include/c++/15/bits/stl_iterator.h:620:5:[m[K [01;36m[Knote: [m[Kcandidate 1: ‘[01m[Ktemplate<class _IteratorL, class _IteratorR> constexpr decltype ((__y.base() - __x.base())) std::[01;32m[Koperator-[m[K(const reverse_iterator<_IteratorL>&, const reverse_iterator<_IteratorR>&)[m[K’
+  620 |     [01;36m[Koperator[m[K-(const reverse_iterator<_IteratorL>& __x,
+      |     [01;36m[K^~~~~~~~[m[K
+[01m[K/usr/include/c++/15/bits/stl_iterator.h:620:5:[m[K [01;36m[Knote: [m[Ktemplate argument deduction/substitution failed:
+[01m[K/usr/include/c++/15/bits/stl_algo.h:1907:50:[m[K [01;36m[Knote: [m[K  ‘[01m[Kstd::_List_iterator<int>[m[K’ is not derived from ‘[01m[Kconst std::reverse_iterator<_IteratorL>[m[K’
+ 1907 |                                 std::__lg([01;36m[K__last - __first[m[K) * 2,
+      |                                           [01;36m[K~~~~~~~^~~~~~~~~[m[K
+[01m[K/usr/include/c++/15/bits/stl_iterator.h:1785:5:[m[K [01;36m[Knote: [m[Kcandidate 2: ‘[01m[Ktemplate<class _IteratorL, class _IteratorR> constexpr decltype ((__x.base() - __y.base())) std::[01;32m[Koperator-[m[K(const move_iterator<_IteratorL>&, const move_iterator<_IteratorR>&)[m[K’
+ 1785 |     [01;36m[Koperator[m[K-(const move_iterator<_IteratorL>& __x,
+      |     [01;36m[K^~~~~~~~[m[K
+[01m[K/usr/include/c++/15/bits/stl_iterator.h:1785:5:[m[K [01;36m[Knote: [m[Ktemplate argument deduction/substitution failed:
+[01m[K/usr/include/c++/15/bits/stl_algo.h:1907:50:[m[K [01;36m[Knote: [m[K  ‘[01m[Kstd::_List_iterator<int>[m[K’ is not derived from ‘[01m[Kconst std::move_iterator<_IteratorL>[m[K’
+ 1907 |                                 std::__lg([01;36m[K__last - __first[m[K) * 2,
+      |                                           [01;36m[K~~~~~~~^~~~~~~~~[m[K

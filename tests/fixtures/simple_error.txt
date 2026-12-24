@@ -1,0 +1,4 @@
+simple_error.cpp: In function ‘int main()’:
+simple_error.cpp:2:12: error: ‘missing_name’ was not declared in this scope
+    2 |     return missing_name;
+      |            ^~~~~~~~~~~~
