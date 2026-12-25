@@ -8,3 +8,4 @@ Step numbers match the original order in `docs/plan.md`.
    - Group duplicates with a count. (`b903866`)
    - Sort errors first and filter by severity. (`9b7e3a1`)
    - Resolve relative paths when the build runs in another directory. (`7979545`)
+3. **Plain list.** Print the diagnostics to stdout and exit with 1 if there are errors. (`d9f3c6c`)
