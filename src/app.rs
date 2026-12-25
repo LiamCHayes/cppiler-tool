@@ -27,6 +27,7 @@ pub struct App {
     /// Indexes into `groups`.
     expanded: HashSet<usize>,
     filter: Filter,
+    message: Option<String>,
 }
 
 impl App {
@@ -37,6 +38,7 @@ impl App {
             selected: 0,
             expanded: HashSet::new(),
             filter: Filter::All,
+            message: None,
         }
     }
 
@@ -73,6 +75,20 @@ impl App {
         self.shown_indexes()
             .contains(&self.selected)
             .then_some(self.selected)
+    }
+
+    /// The selected group. `None` when nothing is shown.
+    pub fn selected_group(&self) -> Option<&Group> {
+        self.groups.get(self.selected()?)
+    }
+
+    /// Something to tell the user, until the next key press.
+    pub fn message(&self) -> Option<&str> {
+        self.message.as_deref()
+    }
+
+    pub fn set_message(&mut self, message: Option<String>) {
+        self.message = message;
     }
 
     pub fn is_expanded(&self, index: usize) -> bool {

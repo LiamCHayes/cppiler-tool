@@ -14,8 +14,7 @@ error: no match for ‘operator-’ (operand types are ‘std::_List_iterator<in
 1 error, 0 warnings
 ```
 
-> **Early development:** opening an error in nvim and copying it to the clipboard
-> aren't built yet.
+Press Enter to open that line in nvim and copy the error to the clipboard.
 
 ## Install
 
@@ -27,6 +26,9 @@ cargo install --path .
 
 This installs the `cppiler` command to `~/.cargo/bin`, which needs to be on your
 `PATH`.
+
+Opening errors needs `nvim`. Copying them needs `wl-copy` (from `wl-clipboard`) on
+Wayland or `xclip` on X11.
 
 ## Usage
 
@@ -51,10 +53,13 @@ When the build finishes, the errors open in an interactive list:
 |---|---|
 | `j` / `k`, down / up | Next / previous error |
 | `g` / `G` | First / last error |
+| `Enter` | Open the line in nvim, and copy the error, its chains and the code around it |
 | `Space` | Show or hide the details: full message, include and template chains, notes |
 | `Ctrl-d` / `Ctrl-u` | Scroll half a screen |
 | `f` | Show everything, only errors or only warnings |
 | `q`, `Ctrl-c` | Quit |
+
+When you close nvim, you return to the list at the same error.
 
 To get plain text instead, pipe or redirect the output:
 

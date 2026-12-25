@@ -17,6 +17,7 @@ fn keys_do_what_the_plan_says() {
         (KeyCode::Char('g'), Command::Act(Action::First)),
         (KeyCode::Char(' '), Command::Act(Action::Toggle)),
         (KeyCode::Char('f'), Command::Act(Action::NextFilter)),
+        (KeyCode::Enter, Command::Open),
         (KeyCode::Char('q'), Command::Quit),
     ];
     for (code, command) in expected {
@@ -41,7 +42,7 @@ fn control_changes_what_a_key_does() {
 
 #[test]
 fn other_keys_and_releases_do_nothing() {
-    assert_eq!(pressed(KeyCode::Enter, KeyModifiers::NONE), None);
+    assert_eq!(pressed(KeyCode::Esc, KeyModifiers::NONE), None);
     assert_eq!(pressed(KeyCode::Char('x'), KeyModifiers::NONE), None);
     let mut release = KeyEvent::new(KeyCode::Char('q'), KeyModifiers::NONE);
     release.kind = KeyEventKind::Release;

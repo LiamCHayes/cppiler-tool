@@ -87,7 +87,7 @@ fn collapsed_entries_show_the_message_and_line_to_open() {
             "  warning: careful",
             "    a.cpp:1:2",
             "",
-            "1 error, 1 warning | j/k move  space expand  f filter: all  q quit",
+            "1 error, 1 warning | enter open  space expand  f filter: all  q quit",
         ]
     );
 }
@@ -261,7 +261,7 @@ fn filter_that_matches_nothing_says_so() {
         [
             "Nothing matches this filter.",
             "",
-            "0 errors, 1 warning | j/k move  space expand  f filter: errors  q quit",
+            "0 errors, 1 warning | enter open  space expand  f filter: errors  q quit",
         ]
     );
     screen.act(Action::NextFilter);
@@ -311,6 +311,17 @@ fn status_line_fits_in_80_columns() {
     screen.act(Action::NextFilter);
     assert_eq!(
         screen.lines()[2],
-        "12 errors, 120 warnings | j/k move  space expand  f filter: warnings  q quit"
+        "12 errors, 120 warnings | enter open  space expand  f filter: warnings  q quit"
     );
+}
+
+#[test]
+fn message_replaces_the_status_line() {
+    let mut screen = Screen::new("a.cpp:1:1: error: x\n", 20, 3);
+    screen
+        .app
+        .set_message(Some("Copied to the clipboard.".to_string()));
+    assert_eq!(screen.lines()[2], "Copied to the clipb…");
+    screen.app.set_message(None);
+    assert_eq!(screen.lines()[2], "1 error, 0 warnings…");
 }

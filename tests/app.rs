@@ -151,3 +151,13 @@ fn only_shown_entries_can_be_selected() {
     app.select(2);
     assert_eq!(app.selected(), Some(1));
 }
+
+#[test]
+fn selected_group_follows_the_selection_and_filter() {
+    let message = |app: &App| {
+        app.selected_group()
+            .map(|group| group.diagnostic.message.clone())
+    };
+    assert_eq!(message(&after(MIXED, &[Action::Next])), Some("e1".into()));
+    assert_eq!(message(&after(WARNINGS, &[Action::NextFilter])), None);
+}

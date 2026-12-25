@@ -107,14 +107,18 @@ fn list_height(screen: Size) -> usize {
     screen.height.saturating_sub(1).into()
 }
 
+/// The latest message, or the totals and keys if there is none.
 fn status_line(app: &App, width: usize) -> Line<'static> {
+    if let Some(message) = app.message() {
+        return Line::from(cut_end(&clean(message), width));
+    }
     let filter = match app.filter() {
         Filter::All => "all",
         Filter::Only(Severity::Error) => "errors",
         Filter::Only(Severity::Warning) => "warnings",
     };
     let totals = totals(app.groups());
-    let text = format!("{totals} | j/k move  space expand  f filter: {filter}  q quit");
+    let text = format!("{totals} | enter open  space expand  f filter: {filter}  q quit");
     Line::styled(cut_end(&text, width), Modifier::DIM)
 }
 
@@ -278,7 +282,7 @@ fn text_width(text: &str) -> usize {
     Span::raw(text).width()
 }
 
-fn char_width(c: char) -> usize {
+pub(crate) fn char_width(c: char) -> usize {
     text_width(c.encode_utf8(&mut [0; 4]))
 }
 

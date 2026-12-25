@@ -3,7 +3,7 @@
 ## Data flow
 ```
 stdin -> parser -> model -> plain list -> stdout
-                         -> interactive list -> nvim, clipboard (planned)
+                         -> interactive list -> nvim, clipboard
 ```
 
 ## Components
@@ -18,8 +18,8 @@ stdin -> parser -> model -> plain list -> stdout
 | `src/app.rs` | Hold the interactive list's state and apply actions to it | None |
 | `src/report.rs` | Describe one diagnostic in full, for the clipboard and the interactive list | None |
 | `src/ui.rs` | Lay out, scroll and draw the interactive list | None. Draws to a `ratatui` frame |
-| `src/terminal.rs` | Read keys, show the interactive list, restore the terminal | Terminal |
-| Actions (planned) | Open nvim, copy to the clipboard | Processes, files |
+| `src/terminal.rs` | Read keys, show the interactive list, read the file that opens, restore the terminal | Terminal, files |
+| `src/actions.rs` | Open nvim, copy to the clipboard | Processes, `/dev/tty` |
 
 ## Boundaries
 - The parser and model are pure functions. They never read files, so anything they need from the system is passed in.
