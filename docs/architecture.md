@@ -3,7 +3,7 @@
 ## Data flow
 ```
 stdin -> parser -> model -> plain list -> stdout
-                         -> UI (planned) -> nvim, clipboard
+                         -> interactive list -> nvim, clipboard (planned)
 ```
 
 ## Components
@@ -17,7 +17,7 @@ stdin -> parser -> model -> plain list -> stdout
 | `src/list.rs` | Format the plain list | None |
 | `src/app.rs` | Hold the interactive list's state and apply actions to it | None |
 | `src/ui.rs` | Lay out, scroll and draw the interactive list | None. Draws to a `ratatui` frame |
-| Terminal (planned) | Read keys, show the interactive list | Terminal |
+| `src/terminal.rs` | Read keys, show the interactive list, restore the terminal | Terminal |
 | Actions (planned) | Open nvim, copy to the clipboard | Processes, files |
 
 ## Boundaries
