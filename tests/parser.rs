@@ -200,7 +200,13 @@ fn inlined_warning_has_origin() {
 #[test]
 fn build_output_has_no_diagnostics() {
     assert!(parse(include_str!("fixtures/clean.txt")).is_empty());
-    let noise = "[1/2] Building CXX object a.o\n\
+    let noise = "-- The CXX compiler identification is GNU 15.2.0\n\
+                 -- Configuring done (0.3s)\n\
+                 -- Build files have been written to: /home/user/app/build\n\
+                 [ 50%] Building CXX object CMakeFiles/app.dir/a.cpp.o\n\
+                 [100%] Linking CXX executable app\n\
+                 [100%] Built target app\n\
+                 [1/2] Building CXX object a.o\n\
                  g++ -c a.cpp\n\
                  make: *** [Makefile:6: a.o] Error 1\n\
                  collect2: error: ld returned 1 exit status\n";
