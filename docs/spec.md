@@ -20,7 +20,9 @@ A C++ developer on Linux who works in the terminal with GCC.
    - Dependency folders are named `_deps`, `vcpkg_installed`, `third_party`, `external` or `vendor`.
    - A build folder is a subfolder of the project that contains `CMakeCache.txt`.
 
-   Also copy the error, its original location, the full include and template chains, and file context to the clipboard.
+   Also copy the error, its original location, the full include and template chains, and file context to the clipboard. The file context is the line that opens and 5 lines either side of it.
+
+   When nvim closes, return to the list at the same entry. If there is no clipboard program, still open nvim, and show a message in the list afterwards.
 5. Filter by severity.
 
 ## Non-goals

@@ -9,7 +9,8 @@ Step numbers match the original order in `docs/plan.md`.
    - Sort errors first and filter by severity. (`9b7e3a1`)
    - Resolve relative paths when the build runs in another directory. (`7979545`)
 3. **Plain list.** Print the diagnostics to stdout and exit with 1 if there are errors. (`d9f3c6c`)
-4. **Interactive list** (in progress).
+4. **Interactive list.** Browse, expand and filter the diagnostics in the terminal.
    - State: the selection, expanded entries and filter. (`1b062d1`)
    - Drawing and scrolling, with `ratatui`. (`ac9c13e`)
    - Terminal: keys, choosing between the two lists, and restoring the terminal. (`2983197`)
+   - Tried on a multi-file `make` build that uses `fmt`, and updated the README. (`9846278`)
