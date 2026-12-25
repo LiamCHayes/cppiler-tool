@@ -2,8 +2,20 @@
 
 A terminal tool that makes C++ compile errors easier to work through.
 
-> **Early development:** cppiler currently prints only the number of errors and
-> warnings in a build.
+It lists each error once, errors before warnings, and shows the line in your own code
+that caused it:
+
+```
+error: no match for ‘operator-’ (operand types are ‘std::_List_iterator<int>’ and ‘std::_List_iterator<int>’)
+  std_sort.cpp:6:14
+  reported in /usr/include/c++/15/bits/stl_algo.h:1907:50
+  7 notes
+
+1 error, 0 warnings
+```
+
+> **Early development:** the interactive list, which will open errors in nvim, isn't
+> built yet.
 
 ## Install
 
@@ -49,6 +61,8 @@ cmake --build build -j8 -- -O 2>&1 | cppiler   # CMake with Makefiles
 
 Linker errors and CMake's own errors are not reported, so check the build output
 if a build fails but cppiler finds nothing.
+
+The exit status is 1 if there are errors and 0 otherwise.
 
 ## Supported compilers
 

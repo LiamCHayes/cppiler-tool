@@ -37,7 +37,7 @@ pub struct Target {
 
 impl Project {
     /// Turns a location from `diagnostic` into one with an absolute path.
-    fn resolve(&self, location: &Location, diagnostic: &Diagnostic) -> Target {
+    pub(crate) fn resolve(&self, location: &Location, diagnostic: &Diagnostic) -> Target {
         // GCC uses names like `<command-line>` for text that isn't in a file.
         // Those are kept, so they never have an absolute path.
         let path = if location.file.starts_with('<') {
@@ -103,6 +103,8 @@ pub fn line_to_open(diagnostic: &Diagnostic, project: &Project) -> Option<Target
 pub struct Group {
     /// The first of them. The others can have different chains and notes.
     pub diagnostic: Diagnostic,
+    /// Where GCC reported the first of them.
+    pub location: Option<Target>,
     pub line_to_open: Option<Target>,
     pub count: usize,
 }
@@ -121,7 +123,7 @@ pub fn group(diagnostics: Vec<Diagnostic>, project: &Project) -> Vec<Group> {
         let key = (
             diagnostic.severity,
             diagnostic.message.clone(),
-            location,
+            location.clone(),
             line_to_open.clone(),
         );
         let index = *indexes.entry(key).or_insert(groups.len());
@@ -129,6 +131,7 @@ pub fn group(diagnostics: Vec<Diagnostic>, project: &Project) -> Vec<Group> {
             Some(group) => group.count += 1,
             None => groups.push(Group {
                 diagnostic,
+                location,
                 line_to_open,
                 count: 1,
             }),

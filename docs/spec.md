@@ -39,6 +39,7 @@ A C++ developer on Linux who works in the terminal with GCC.
 - GCC messages are expected in English.
 - A missing source file still lists the diagnostic.
 - No diagnostics: say so and exit cleanly.
+- The exit status is 1 if there are errors and 0 otherwise, so `cppiler && ./app` doesn't run after a failed compile.
 
 ## Done means
 - Works on fixtures from GCC, covering both the GCC 15 layout and GCC 16's nested layout.

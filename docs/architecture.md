@@ -2,16 +2,19 @@
 
 ## Data flow
 ```
-stdin -> parser -> model -> UI -> nvim, clipboard
+stdin -> parser -> model -> plain list -> stdout
+                         -> UI (planned) -> nvim, clipboard
 ```
 
 ## Components
 | Component | Job | External state |
 |---|---|---|
-| `src/main.rs` | Read stdin and connect the other parts | stdin |
+| `src/main.rs` | Read stdin, connect the other parts, set the exit status | stdin, stdout, current directory, file existence |
 | `src/parser.rs` | Turn GCC text into a list of diagnostics | None |
 | `src/diagnostic.rs` | Types shared by every component | None |
 | `src/model.rs` | Resolve paths, choose the line to open, group duplicates, sort and filter | None |
+| `src/project.rs` | Find the project and build folders | None. `main.rs` passes in the file check |
+| `src/list.rs` | Format the plain list | None |
 | UI (planned) | Draw the list and handle keys | Terminal |
 | Actions (planned) | Open nvim, copy to the clipboard | Processes, files |
 
