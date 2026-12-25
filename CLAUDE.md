@@ -28,6 +28,7 @@ These libraries are approved. Add each to `Cargo.toml` when the first code that 
 - For anything beyond a small fix, propose a plan and wait for approval.
 - Work in small steps. Add or update tests with each behavior change.
 - When a task is finished, move it from `docs/plan.md` to `docs/completed.md` with a corresponding git commit hash.
+- Don't make any commits, I'll handle the git workflow
 
 ## Rules
 - Never weaken, skip or delete a test to make it pass.
