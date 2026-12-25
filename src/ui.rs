@@ -12,9 +12,10 @@ use ratatui::text::{Line, Span};
 use ratatui::widgets::Paragraph;
 
 use crate::app::App;
-use crate::diagnostic::{Diagnostic, Location, Severity};
+use crate::diagnostic::Severity;
 use crate::list::{position, totals};
 use crate::model::{Filter, Group, Project};
+use crate::report::{trail, with_place};
 
 const INDENT: &str = "    ";
 
@@ -213,26 +214,16 @@ impl Entry<'_> {
         let mut lines = vec![self.heading(label, wrapped.next().unwrap_or_default(), selected)];
         lines.extend(wrapped.map(|text| Line::from(format!("{INDENT}{text}"))));
 
-        let current_dir = &self.project.current_dir;
-        if let Some(target) = &self.group.line_to_open {
-            self.detail(&mut lines, 0, &position(target, current_dir));
-        }
-        if let Some(location) = &self.group.location
-            && self.group.line_to_open.as_ref() != Some(location)
-        {
-            let text = format!("reported in {}", position(location, current_dir));
-            self.detail(&mut lines, 0, &text);
-        }
-        for location in &diagnostic.include_chain {
-            let text = format!("included from {}", self.place(location, diagnostic));
-            self.detail(&mut lines, 0, &text);
-        }
-        for frame in &diagnostic.origin_chain {
-            let text = self.with_place(&frame.message, frame.location.as_ref(), diagnostic);
+        for text in trail(self.group, self.project) {
             self.detail(&mut lines, 0, &text);
         }
         for note in &diagnostic.notes {
-            let text = self.with_place(&note.message, note.location.as_ref(), diagnostic);
+            let text = with_place(
+                &note.message,
+                note.location.as_ref(),
+                diagnostic,
+                self.project,
+            );
             let depth = note.depth.saturating_sub(1);
             self.detail(&mut lines, depth, &format!("note: {text}"));
         }
@@ -278,23 +269,6 @@ impl Entry<'_> {
             let indent = if index == 0 { indent } else { indent + 2 };
             let text = format!("{}{text}", " ".repeat(indent));
             lines.push(Line::styled(text, Modifier::DIM));
-        }
-    }
-
-    fn place(&self, location: &Location, diagnostic: &Diagnostic) -> String {
-        let target = self.project.resolve(location, diagnostic);
-        position(&target, &self.project.current_dir)
-    }
-
-    fn with_place(
-        &self,
-        message: &str,
-        location: Option<&Location>,
-        diagnostic: &Diagnostic,
-    ) -> String {
-        match location {
-            Some(location) => format!("{message} ({})", self.place(location, diagnostic)),
-            None => message.to_string(),
         }
     }
 }

@@ -6,5 +6,6 @@ pub mod list;
 pub mod model;
 pub mod parser;
 pub mod project;
+pub mod report;
 pub mod terminal;
 pub mod ui;

@@ -15,3 +15,4 @@ Step numbers match the original order in `docs/plan.md`.
    - Terminal: keys, choosing between the two lists, and restoring the terminal. (`2983197`)
    - Tried on a multi-file `make` build that uses `fmt`, and updated the README. (`9846278`)
    - Tested with CMake, Ninja, Meson and GCC 16. (`a376b9a`)
+   - Show the original build output, so that a failed link isn't hidden. (`8a42f92`)
