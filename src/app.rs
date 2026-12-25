@@ -51,6 +51,13 @@ impl App {
         }
     }
 
+    /// Selects a group by its index in [`App::groups`], if it is shown.
+    pub fn select(&mut self, index: usize) {
+        if self.shown_indexes().contains(&index) {
+            self.selected = index;
+        }
+    }
+
     /// Every group, including the ones that the filter hides.
     pub fn groups(&self) -> &[Group] {
         &self.groups

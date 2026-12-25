@@ -142,3 +142,12 @@ fn an_empty_list_ignores_every_action() {
     assert_eq!(app.selected(), None);
     assert!(app.shown().is_empty());
 }
+
+#[test]
+fn only_shown_entries_can_be_selected() {
+    let mut app = after(MIXED, &[Action::NextFilter]);
+    app.select(1);
+    assert_eq!(app.selected(), Some(1));
+    app.select(2);
+    assert_eq!(app.selected(), Some(1));
+}

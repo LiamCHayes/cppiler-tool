@@ -16,14 +16,20 @@ pub fn render(groups: &[Group], current_dir: &Path) -> String {
         text.push_str(&entry(group, current_dir));
         text.push('\n');
     }
+    text.push_str(&totals(groups));
+    text.push('\n');
+    text
+}
+
+/// Such as `2 errors, 1 warning`.
+pub(crate) fn totals(groups: &[Group]) -> String {
     let errors = count_errors(groups);
     let warnings = groups.len() - errors;
-    text.push_str(&format!(
-        "{}, {}\n",
+    format!(
+        "{}, {}",
         plural(errors, "error"),
         plural(warnings, "warning")
-    ));
-    text
+    )
 }
 
 pub fn count_errors(groups: &[Group]) -> usize {
@@ -61,7 +67,8 @@ fn entry(group: &Group, current_dir: &Path) -> String {
     text
 }
 
-fn position(target: &Target, current_dir: &Path) -> String {
+/// `path:line:column`, with a shorter path inside `current_dir`.
+pub(crate) fn position(target: &Target, current_dir: &Path) -> String {
     let path = target
         .path
         .strip_prefix(current_dir)

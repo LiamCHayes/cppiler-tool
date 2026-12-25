@@ -16,7 +16,8 @@ stdin -> parser -> model -> plain list -> stdout
 | `src/project.rs` | Find the project and build folders | None. `main.rs` passes in the file check |
 | `src/list.rs` | Format the plain list | None |
 | `src/app.rs` | Hold the interactive list's state and apply actions to it | None |
-| UI (planned) | Draw the list and handle keys | Terminal |
+| `src/ui.rs` | Lay out, scroll and draw the interactive list | None. Draws to a `ratatui` frame |
+| Terminal (planned) | Read keys, show the interactive list | Terminal |
 | Actions (planned) | Open nvim, copy to the clipboard | Processes, files |
 
 ## Boundaries

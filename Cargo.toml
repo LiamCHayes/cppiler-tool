@@ -6,3 +6,4 @@ description = "A terminal tool that makes C++ compile errors easier to work thro
 publish = false
 
 [dependencies]
+ratatui = "0.30.2"
