@@ -5,3 +5,4 @@ Step numbers match the original order in `docs/plan.md`.
 1. **Parser and fixtures.** Turn GCC text into diagnostics with include chains, template chains and notes. (`b27beaa`)
 2. **Model** (in progress).
    - Choose the line to open: the first one in the user's code. (`e96c8f8`)
+   - Group duplicates with a count. (`b903866`)

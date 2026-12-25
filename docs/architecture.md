@@ -11,7 +11,7 @@ stdin -> parser -> model -> UI -> nvim, clipboard
 | `src/main.rs` | Read stdin and connect the other parts | stdin |
 | `src/parser.rs` | Turn GCC text into a list of diagnostics | None |
 | `src/diagnostic.rs` | Types shared by every component | None |
-| `src/model.rs` | Choose the line to open and group duplicates. Sort and filter (planned) | None |
+| `src/model.rs` | Choose the line to open, group duplicates, sort and filter | None |
 | UI (planned) | Draw the list and handle keys | Terminal |
 | Actions (planned) | Open nvim, copy to the clipboard | Processes, files |
 

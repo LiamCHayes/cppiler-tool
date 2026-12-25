@@ -1,5 +1,5 @@
-use cppiler::diagnostic::Location;
-use cppiler::model::{Group, Project, group, line_to_open};
+use cppiler::diagnostic::{Location, Severity};
+use cppiler::model::{Filter, Group, Project, filter, group, line_to_open, sort};
 use cppiler::parser::parse;
 
 fn project() -> Project {
@@ -240,4 +240,38 @@ fn groups_keep_compiler_order() {
 #[test]
 fn nothing_to_group() {
     assert!(grouped("").is_empty());
+}
+
+const MIXED: &str = "a.cpp:1:1: warning: w1\n\
+                     a.cpp:2:1: error: e1\n\
+                     a.cpp:3:1: warning: w2\n\
+                     a.cpp:4:1: fatal error: e2\n";
+
+fn messages<'a>(groups: impl IntoIterator<Item = &'a Group>) -> Vec<&'a str> {
+    groups
+        .into_iter()
+        .map(|group| group.diagnostic.message.as_str())
+        .collect()
+}
+
+#[test]
+fn errors_sort_before_warnings_and_otherwise_keep_their_order() {
+    let mut groups = grouped(MIXED);
+    sort(&mut groups);
+    assert_eq!(messages(&groups), ["e1", "e2", "w1", "w2"]);
+}
+
+#[test]
+fn filter_keeps_the_chosen_severity_in_order() {
+    let groups = grouped(MIXED);
+    let shown = |choice| messages(filter(&groups, choice));
+    assert_eq!(shown(Filter::All), ["w1", "e1", "w2", "e2"]);
+    assert_eq!(shown(Filter::Only(Severity::Error)), ["e1", "e2"]);
+    assert_eq!(shown(Filter::Only(Severity::Warning)), ["w1", "w2"]);
+}
+
+#[test]
+fn filter_can_match_nothing() {
+    let groups = grouped("a.cpp:1:1: error: x\n");
+    assert!(filter(&groups, Filter::Only(Severity::Warning)).is_empty());
 }

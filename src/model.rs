@@ -6,7 +6,7 @@
 use std::collections::HashMap;
 use std::path::{Component, Path, PathBuf};
 
-use crate::diagnostic::{Diagnostic, Location};
+use crate::diagnostic::{Diagnostic, Location, Severity};
 
 /// Folders that hold other people's code.
 const DEPENDENCY_FOLDERS: [&str; 5] = [
@@ -107,6 +107,33 @@ pub fn group(diagnostics: Vec<Diagnostic>, project: &Project) -> Vec<Group> {
         }
     }
     groups
+}
+
+/// Puts errors before warnings, and otherwise keeps the order.
+pub fn sort(groups: &mut [Group]) {
+    // This sort is stable, so equal groups aren't reordered.
+    groups.sort_by_key(|group| match group.diagnostic.severity {
+        Severity::Error => 0,
+        Severity::Warning => 1,
+    });
+}
+
+/// Which severities to show.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Filter {
+    All,
+    Only(Severity),
+}
+
+/// The groups to show, in the same order.
+pub fn filter(groups: &[Group], filter: Filter) -> Vec<&Group> {
+    groups
+        .iter()
+        .filter(|group| match filter {
+            Filter::All => true,
+            Filter::Only(severity) => group.diagnostic.severity == severity,
+        })
+        .collect()
 }
 
 /// Removes `.` and `..` without reading the file system.
