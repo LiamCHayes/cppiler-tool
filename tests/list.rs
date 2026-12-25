@@ -1,6 +1,6 @@
 use std::path::Path;
 
-use cppiler::list::render;
+use cppiler::list::{build_output, render};
 use cppiler::model::{Project, group};
 use cppiler::parser::parse;
 
@@ -62,5 +62,12 @@ fn errors_that_are_not_in_a_file_are_listed() {
 
 #[test]
 fn no_diagnostics_says_so() {
-    assert_eq!(rendered(""), "No diagnostics found.\n");
+    assert_eq!(rendered(""), "No GCC errors or warnings found.\n");
+}
+
+#[test]
+fn build_output_is_unchanged_but_ends_with_a_newline() {
+    assert_eq!(build_output(b"ld: \xff\n"), b"ld: \xff\n");
+    assert_eq!(build_output(b"ld: \xff"), b"ld: \xff\n");
+    assert_eq!(build_output(b""), b"");
 }

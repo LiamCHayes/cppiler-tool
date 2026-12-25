@@ -41,7 +41,10 @@ A C++ developer on Linux who works in the terminal with GCC.
 - GCC messages are expected in English.
 - A missing source file still lists the diagnostic.
 - The interactive list opens when stdout is a terminal. Otherwise the plain list is printed, so piping and redirecting work.
-- No diagnostics: say so and exit cleanly, without opening the interactive list.
+- A build can fail without a compile error, for example at linking or in CMake, so its original output is printed to show why:
+  - After the user quits the interactive list, always.
+  - Before the plain list, if there are no errors. With errors, only the list is printed.
+- No diagnostics: print the original output, say that no GCC errors or warnings were found, and exit cleanly without opening the interactive list.
 - The exit status is 1 if there are errors and 0 otherwise, so `cppiler && ./app` doesn't run after a failed compile.
 
 ## Done means

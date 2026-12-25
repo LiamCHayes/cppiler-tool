@@ -77,10 +77,17 @@ make -j8 -O 2>&1 | cppiler
 cmake --build build -j8 -- -O 2>&1 | cppiler   # CMake with Makefiles
 ```
 
-Linker errors and CMake's own errors are not reported, so check the build output
-if a build fails but cppiler finds nothing.
+Linker errors and CMake's own errors are not listed, but you can still see them in the
+build's original output. cppiler prints it after you quit the interactive list, and
+before the plain text list if there are no compile errors.
 
-The exit status is 1 if there are errors and 0 otherwise.
+The exit status is 1 if there are compile errors and 0 otherwise, even if linking
+failed. To run your program only after a successful build, set `pipefail`:
+
+```sh
+set -o pipefail
+cmake --build build 2>&1 | cppiler && ./build/app
+```
 
 ## Supported compilers
 

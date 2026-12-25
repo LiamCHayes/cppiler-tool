@@ -14,3 +14,4 @@ Step numbers match the original order in `docs/plan.md`.
    - Drawing and scrolling, with `ratatui`. (`ac9c13e`)
    - Terminal: keys, choosing between the two lists, and restoring the terminal. (`2983197`)
    - Tried on a multi-file `make` build that uses `fmt`, and updated the README. (`9846278`)
+   - Tested with CMake, Ninja, Meson and GCC 16. (`a376b9a`)

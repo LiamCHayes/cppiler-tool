@@ -30,6 +30,8 @@ fn errors_come_first_and_fail() {
     let output = run(include_bytes!("fixtures/parallel_build.txt"));
     let text = stdout(&output);
     assert_eq!(output.status.code(), Some(1));
+    // The build output isn't repeated.
+    assert!(text.starts_with("error: "), "{text}");
     assert!(text.contains("\n  std_sort.cpp:6:14\n"), "{text}");
     assert!(text.ends_with("\n11 errors, 1 warning\n"), "{text}");
     assert!(text.rfind("\nerror: ") < text.find("\nwarning: "), "{text}");
@@ -37,16 +39,41 @@ fn errors_come_first_and_fail() {
 
 #[test]
 fn warnings_alone_succeed() {
-    let output = run(include_bytes!("fixtures/warning.txt"));
+    let build = include_str!("fixtures/warning.txt");
+    let output = run(build.as_bytes());
     assert_eq!(output.status.code(), Some(0));
-    assert!(stdout(&output).starts_with("warning: unused variable"));
+    let text = stdout(&output);
+    let list = text.strip_prefix(build).expect("the build output is first");
+    assert!(list.starts_with("warning: unused variable"), "{text}");
+    assert!(list.ends_with("\n0 errors, 1 warning\n"), "{text}");
+}
+
+#[test]
+fn warnings_do_not_hide_a_failed_link() {
+    let link = "collect2: error: ld returned 1 exit status\n";
+    let build = format!("{}{link}", include_str!("fixtures/warning.txt"));
+    let output = run(build.as_bytes());
+    assert_eq!(output.status.code(), Some(0));
+    assert!(stdout(&output).starts_with(&build));
 }
 
 #[test]
 fn no_diagnostics_succeeds() {
     let output = run(b"");
     assert_eq!(output.status.code(), Some(0));
-    assert_eq!(stdout(&output), "No diagnostics found.\n");
+    assert_eq!(stdout(&output), "No GCC errors or warnings found.\n");
+}
+
+#[test]
+fn failed_link_shows_the_build_output() {
+    let link = "/usr/bin/ld: a.o: undefined reference to `missing()'\n\
+                collect2: error: ld returned 1 exit status\n";
+    let output = run(link.as_bytes());
+    assert_eq!(output.status.code(), Some(0));
+    assert_eq!(
+        stdout(&output),
+        format!("{link}No GCC errors or warnings found.\n")
+    );
 }
 
 #[test]

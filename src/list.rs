@@ -9,7 +9,7 @@ use crate::model::{Group, Target};
 /// `current_dir` are shortened.
 pub fn render(groups: &[Group], current_dir: &Path) -> String {
     if groups.is_empty() {
-        return "No diagnostics found.\n".to_string();
+        return "No GCC errors or warnings found.\n".to_string();
     }
     let mut text = String::new();
     for group in groups {
@@ -18,6 +18,16 @@ pub fn render(groups: &[Group], current_dir: &Path) -> String {
     }
     text.push_str(&totals(groups));
     text.push('\n');
+    text
+}
+
+/// Everything the build printed, ending with a newline so that whatever comes
+/// next starts on its own line.
+pub fn build_output(input: &[u8]) -> Vec<u8> {
+    let mut text = input.to_vec();
+    if !text.is_empty() && !text.ends_with(b"\n") {
+        text.push(b'\n');
+    }
     text
 }
 
