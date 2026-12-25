@@ -6,3 +6,4 @@ Step numbers match the original order in `docs/plan.md`.
 2. **Model** (in progress).
    - Choose the line to open: the first one in the user's code. (`e96c8f8`)
    - Group duplicates with a count. (`b903866`)
+   - Sort errors first and filter by severity. (`9b7e3a1`)

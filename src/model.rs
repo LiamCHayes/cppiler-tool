@@ -21,20 +21,40 @@ const DEPENDENCY_FOLDERS: [&str; 5] = [
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Project {
     pub root: PathBuf,
-    /// The directory that relative paths start from.
+    /// Where relative paths start when the build tool didn't name a directory.
     pub current_dir: PathBuf,
     /// Build folders inside `root`.
     pub build_dirs: Vec<PathBuf>,
 }
 
+/// A line in a file, ready to be opened.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub struct Target {
+    pub path: PathBuf,
+    pub line: u32,
+    pub column: Option<u32>,
+}
+
 impl Project {
-    /// Whether a path printed by the compiler is the user's code.
-    fn owns(&self, file: &str) -> bool {
+    /// Turns a location from `diagnostic` into one with an absolute path.
+    fn resolve(&self, location: &Location, diagnostic: &Diagnostic) -> Target {
         // GCC uses names like `<command-line>` for text that isn't in a file.
-        if file.starts_with('<') {
-            return false;
+        // Those are kept, so they never have an absolute path.
+        let path = if location.file.starts_with('<') {
+            PathBuf::from(&location.file)
+        } else {
+            let directory = diagnostic.directory.as_deref().unwrap_or(".");
+            normalize(&self.current_dir.join(directory).join(&location.file))
+        };
+        Target {
+            path,
+            line: location.line,
+            column: location.column,
         }
-        let path = normalize(&self.current_dir.join(file));
+    }
+
+    /// Whether a resolved path is the user's code.
+    fn owns(&self, path: &Path) -> bool {
         // Only folders below the root count, so that a project can itself be
         // inside a folder called `external`.
         let Ok(inside) = path.strip_prefix(&self.root) else {
@@ -58,20 +78,24 @@ impl Project {
 
 /// The line that caused the diagnostic: the first of its location, the steps
 /// that led to it and the includes that led to it that is in the user's code.
-/// If none are, this is the diagnostic's own location.
-pub fn line_to_open<'a>(diagnostic: &'a Diagnostic, project: &Project) -> Option<&'a Location> {
+/// If none are, this is the diagnostic's own location. `None` means there is no
+/// file to open.
+pub fn line_to_open(diagnostic: &Diagnostic, project: &Project) -> Option<Target> {
     // GCC prints both chains with the step nearest to the error first.
     let origins = diagnostic
         .origin_chain
         .iter()
         .filter_map(|frame| frame.location.as_ref());
+    let resolve = |location| project.resolve(location, diagnostic);
     diagnostic
         .location
         .iter()
         .chain(origins)
         .chain(&diagnostic.include_chain)
-        .find(|location| project.owns(&location.file))
-        .or(diagnostic.location.as_ref())
+        .map(resolve)
+        .find(|target| project.owns(&target.path))
+        .or_else(|| diagnostic.location.as_ref().map(resolve))
+        .filter(|target| target.path.is_absolute())
 }
 
 /// Diagnostics that need the same fix.
@@ -79,21 +103,25 @@ pub fn line_to_open<'a>(diagnostic: &'a Diagnostic, project: &Project) -> Option
 pub struct Group {
     /// The first of them. The others can have different chains and notes.
     pub diagnostic: Diagnostic,
-    pub line_to_open: Option<Location>,
+    pub line_to_open: Option<Target>,
     pub count: usize,
 }
 
 /// Merges diagnostics with the same severity, message, location and line to
-/// open. Groups are in the order that their first diagnostic was printed.
+/// open. Locations are compared by absolute path. Groups are in the order that their first diagnostic was printed.
 pub fn group(diagnostics: Vec<Diagnostic>, project: &Project) -> Vec<Group> {
     let mut groups: Vec<Group> = Vec::new();
     let mut indexes = HashMap::new();
     for diagnostic in diagnostics {
-        let line_to_open = line_to_open(&diagnostic, project).cloned();
+        let line_to_open = line_to_open(&diagnostic, project);
+        let location = diagnostic
+            .location
+            .as_ref()
+            .map(|location| project.resolve(location, &diagnostic));
         let key = (
             diagnostic.severity,
             diagnostic.message.clone(),
-            diagnostic.location.clone(),
+            location,
             line_to_open.clone(),
         );
         let index = *indexes.entry(key).or_insert(groups.len());

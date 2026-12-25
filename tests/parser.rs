@@ -263,6 +263,9 @@ fn malformed_input_does_not_crash() {
         "    inlined from ",
         "  • ",
         "\x1b[",
+        "make: Entering directory ",
+        "make: Entering directory '",
+        "make: Leaving directory '/never/entered'",
         "\x1b]8;;",
         "\0\u{fffd}:1:1: note: orphan",
     ] {
@@ -278,4 +281,64 @@ fn malformed_input_does_not_crash() {
             parse(&text[..end]);
         }
     }
+}
+
+fn directories(text: &str) -> Vec<Option<String>> {
+    parse(text).into_iter().map(|d| d.directory).collect()
+}
+
+#[test]
+fn directory_follows_entering_and_leaving() {
+    let root = Some("/home/user/app/subdirs".to_string());
+    let lib = Some("/home/user/app/subdirs/lib".to_string());
+    let app = Some("/home/user/app/subdirs/app".to_string());
+    assert_eq!(
+        directories(include_str!("fixtures/subdirs.txt")),
+        [lib.clone(), lib, app.clone(), app, root]
+    );
+}
+
+#[test]
+fn directory_is_unknown_outside_entering_and_leaving() {
+    let text = "a.cpp:1:1: error: x\n\
+                make: Entering directory '/b'\n\
+                make: Leaving directory '/b'\n\
+                a.cpp:2:1: error: x\n\
+                make: Entering directory ''\n\
+                make: Entering directory '/unfinished\n\
+                a.cpp:3:1: error: x\n";
+    assert_eq!(directories(text), [None, None, None]);
+}
+
+#[test]
+fn relative_directory_is_inside_the_outer_one() {
+    let text = "make: Entering directory '/home/user/app'\n\
+                ninja: Entering directory `build'\n\
+                a.cpp:1:1: error: x\n";
+    assert_eq!(
+        directories(text),
+        [Some("/home/user/app/build".to_string())]
+    );
+}
+
+#[test]
+fn directories_can_be_left_out_of_order() {
+    let text = "make[1]: Entering directory '/a'\n\
+                make[1]: Entering directory '/b'\n\
+                make[1]: Leaving directory '/a'\n\
+                x.cpp:1:1: error: x\n";
+    assert_eq!(directories(text), [Some("/b".to_string())]);
+}
+
+#[test]
+fn include_chain_is_not_inherited_from_another_directory() {
+    let text = "make: Entering directory '/a'\n\
+                In file included from main.cpp:1:\n\
+                x.h:1:1: error: x\n\
+                make: Leaving directory '/a'\n\
+                make: Entering directory '/b'\n\
+                x.h:1:1: error: x\n";
+    let found = parse(text);
+    assert_eq!(found[0].include_chain, [included_at("main.cpp", 1)]);
+    assert!(found[1].include_chain.is_empty());
 }

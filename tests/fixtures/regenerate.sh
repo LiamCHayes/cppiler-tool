@@ -22,3 +22,6 @@ g++ -std=c++20 -Wall -fsyntax-only -fdiagnostics-color=always \
 g++ -std=c++20 -Wall -O2 -c -o /dev/null inlined.cpp > ../inlined.txt 2>&1 || true
 
 make -k -j8 -O > ../parallel_build.txt 2>&1 || true
+
+# Make prints absolute paths, so replace the ones from this computer.
+make -k -C subdirs 2>&1 | sed "s|$PWD|/home/user/app|g" > ../subdirs.txt || true

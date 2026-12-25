@@ -9,6 +9,7 @@
 //! the parser remembers chains and gives them to later diagnostics too.
 
 use std::collections::HashMap;
+use std::path::Path;
 
 use crate::diagnostic::{Diagnostic, Frame, Location, Note, Severity};
 
@@ -70,11 +71,15 @@ struct Parser {
     context: Context,
     include_chains: HashMap<String, Vec<Location>>,
     instantiation: Option<Instantiation>,
+    /// The directories the build tool has entered and not left, innermost last.
+    directories: Vec<String>,
 }
 
 impl Parser {
     fn line(&mut self, line: &str) {
-        if let Some(location) = include_start(line) {
+        if let Some(change) = directory_change(line) {
+            self.change_directory(change);
+        } else if let Some(location) = include_start(line) {
             // This always begins a new context, so drop any unfinished one.
             self.context = Context::default();
             self.context.include_chain.push(location);
@@ -108,6 +113,28 @@ impl Parser {
         }
     }
 
+    fn change_directory(&mut self, change: DirectoryChange) {
+        match change {
+            DirectoryChange::Enter(path) => {
+                // Ninja prints a path relative to where it was started.
+                let path = match self.directories.last() {
+                    Some(outer) => Path::new(outer).join(path).to_string_lossy().into_owned(),
+                    None => path.to_string(),
+                };
+                self.directories.push(path);
+            }
+            DirectoryChange::Leave(path) => {
+                // Parallel builds can leave directories in a different order.
+                if let Some(index) = self.directories.iter().rposition(|open| open == path) {
+                    self.directories.remove(index);
+                }
+            }
+        }
+        // The same relative path now means a different file.
+        self.include_chains.clear();
+        self.instantiation = None;
+    }
+
     fn diagnostic(
         &mut self,
         line: &str,
@@ -128,6 +155,7 @@ impl Parser {
             include_chain,
             origin_chain,
             notes: Vec::new(),
+            directory: self.directories.last().cloned(),
             raw: context.raw.join("\n"),
         });
     }
@@ -227,6 +255,30 @@ impl Parser {
 fn append_line(text: &mut String, line: &str) {
     text.push('\n');
     text.push_str(line);
+}
+
+enum DirectoryChange<'a> {
+    Enter(&'a str),
+    Leave(&'a str),
+}
+
+/// Such as `make[1]: Entering directory '/home/user/app'`. Ninja and old
+/// versions of make open the quote with a backtick.
+fn directory_change(line: &str) -> Option<DirectoryChange<'_>> {
+    let (program, text) = line.split_once(": ")?;
+    if program.contains(' ') {
+        return None;
+    }
+    if let Some(path) = text.strip_prefix("Entering directory ") {
+        unquote(path).map(DirectoryChange::Enter)
+    } else {
+        unquote(text.strip_prefix("Leaving directory ")?).map(DirectoryChange::Leave)
+    }
+}
+
+fn unquote(text: &str) -> Option<&str> {
+    let path = text.strip_prefix(['\'', '`'])?.strip_suffix('\'')?;
+    (!path.is_empty()).then_some(path)
 }
 
 /// `file:line` or `file:line:column`.

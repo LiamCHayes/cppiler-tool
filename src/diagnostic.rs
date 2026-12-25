@@ -6,8 +6,8 @@ pub enum Severity {
     Warning,
 }
 
-/// A position as GCC printed it. Relative paths are relative to the directory
-/// the compiler ran in.
+/// A position as GCC printed it. Relative paths start from
+/// [`Diagnostic::directory`].
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct Location {
     pub file: String,
@@ -45,6 +45,8 @@ pub struct Diagnostic {
     /// The template, `constexpr` or inlining steps that led here, nearest first.
     pub origin_chain: Vec<Frame>,
     pub notes: Vec<Note>,
+    /// The directory the build tool said it was in. `None` when it didn't say.
+    pub directory: Option<String>,
     /// GCC's text for this diagnostic and its notes, without color codes.
     /// Chains that GCC printed only for an earlier diagnostic aren't in it.
     pub raw: String,

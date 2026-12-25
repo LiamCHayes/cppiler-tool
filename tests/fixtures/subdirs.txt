@@ -1,0 +1,40 @@
+make: Entering directory '/home/user/app/subdirs'
+make -C lib
+make[1]: Entering directory '/home/user/app/subdirs/lib'
+g++ -std=c++20 -Wall -fsyntax-only util.cpp
+In file included from util.cpp:1:
+../common/broken.h: In function ‘int shared()’:
+../common/broken.h:1:30: error: ‘missing_in_header’ was not declared in this scope
+    1 | inline int shared() { return missing_in_header; }
+      |                              ^~~~~~~~~~~~~~~~~
+util.cpp: In function ‘int util()’:
+util.cpp:2:21: error: ‘missing_in_util’ was not declared in this scope
+    2 | int util() { return missing_in_util; }
+      |                     ^~~~~~~~~~~~~~~
+make[1]: *** [Makefile:2: all] Error 1
+make[1]: Leaving directory '/home/user/app/subdirs/lib'
+make: *** [Makefile:4: lib] Error 2
+make -C app
+make[1]: Entering directory '/home/user/app/subdirs/app'
+g++ -std=c++20 -Wall -fsyntax-only util.cpp
+In file included from util.cpp:1:
+../common/broken.h: In function ‘int shared()’:
+../common/broken.h:1:30: error: ‘missing_in_header’ was not declared in this scope
+    1 | inline int shared() { return missing_in_header; }
+      |                              ^~~~~~~~~~~~~~~~~
+util.cpp: In function ‘int util()’:
+util.cpp:2:21: error: ‘missing_in_util’ was not declared in this scope
+    2 | int util() { return missing_in_util; }
+      |                     ^~~~~~~~~~~~~~~
+make[1]: *** [Makefile:2: all] Error 1
+make[1]: Leaving directory '/home/user/app/subdirs/app'
+make: *** [Makefile:4: app] Error 2
+g++ -std=c++20 -Wall -fsyntax-only main.cpp
+In file included from main.cpp:1:
+common/broken.h: In function ‘int shared()’:
+common/broken.h:1:30: error: ‘missing_in_header’ was not declared in this scope
+    1 | inline int shared() { return missing_in_header; }
+      |                              ^~~~~~~~~~~~~~~~~
+make: *** [Makefile:7: main] Error 1
+make: Target 'all' not remade because of errors.
+make: Leaving directory '/home/user/app/subdirs'

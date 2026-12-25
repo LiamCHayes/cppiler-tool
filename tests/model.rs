@@ -1,5 +1,5 @@
-use cppiler::diagnostic::{Location, Severity};
-use cppiler::model::{Filter, Group, Project, filter, group, line_to_open, sort};
+use cppiler::diagnostic::Severity;
+use cppiler::model::{Filter, Group, Project, Target, filter, group, line_to_open, sort};
 use cppiler::parser::parse;
 
 fn project() -> Project {
@@ -14,7 +14,8 @@ fn project() -> Project {
 fn opened_in(project: &Project, text: &str) -> Option<String> {
     let found = parse(text);
     assert_eq!(found.len(), 1, "expected one diagnostic, got {found:#?}");
-    line_to_open(&found[0], project).map(|Location { file, line, .. }| format!("{file}:{line}"))
+    line_to_open(&found[0], project)
+        .map(|Target { path, line, .. }| format!("{}:{line}", path.display()))
 }
 
 fn opened(text: &str) -> Option<String> {
@@ -32,23 +33,29 @@ fn triggered_from_main(file: &str) -> String {
 
 /// Whether an error in `file` is opened there, not at the call in `main.cpp`.
 fn is_users_code(project: &Project, file: &str) -> bool {
-    let opened = opened_in(project, &triggered_from_main(file));
-    if opened == Some(format!("{file}:5")) {
+    let opened = opened_in(project, &triggered_from_main(file)).expect("a line to open");
+    if opened.ends_with(":5") {
         return true;
     }
-    assert_eq!(opened.as_deref(), Some("/home/user/app/main.cpp:9"));
+    assert_eq!(opened, "/home/user/app/main.cpp:9");
     false
 }
 
 #[test]
 fn error_in_users_code_opens_there() {
     let text = include_str!("fixtures/simple_error.txt");
-    assert_eq!(opened(text).as_deref(), Some("simple_error.cpp:2"));
+    assert_eq!(
+        opened(text).as_deref(),
+        Some("/home/user/app/simple_error.cpp:2")
+    );
     // Also when a chain leads to it.
     let text = include_str!("fixtures/own_template.txt");
-    assert_eq!(opened(text).as_deref(), Some("own_template.cpp:3"));
+    assert_eq!(
+        opened(text).as_deref(),
+        Some("/home/user/app/own_template.cpp:3")
+    );
     let text = include_str!("fixtures/header_error.txt");
-    assert_eq!(opened(text).as_deref(), Some("inner.h:1"));
+    assert_eq!(opened(text).as_deref(), Some("/home/user/app/inner.h:1"));
 }
 
 #[test]
@@ -57,14 +64,20 @@ fn std_sort_opens_the_users_call() {
         include_str!("fixtures/std_sort.txt"),
         include_str!("fixtures/nested.txt"),
     ] {
-        assert_eq!(opened(text).as_deref(), Some("std_sort.cpp:6"));
+        assert_eq!(
+            opened(text).as_deref(),
+            Some("/home/user/app/std_sort.cpp:6")
+        );
     }
 }
 
 #[test]
 fn nearest_origin_in_users_code_wins() {
     let text = include_str!("fixtures/inlined.txt");
-    assert_eq!(opened(text).as_deref(), Some("inlined.cpp:6"));
+    assert_eq!(
+        opened(text).as_deref(),
+        Some("/home/user/app/inlined.cpp:6")
+    );
 }
 
 #[test]
@@ -73,7 +86,7 @@ fn nearest_include_in_users_code_is_used_without_an_origin() {
                 \x20                from src/a.h:2,\n\
                 \x20                from src/main.cpp:1:\n\
                 /usr/include/c.h:4:1: error: x\n";
-    assert_eq!(opened(text).as_deref(), Some("src/a.h:2"));
+    assert_eq!(opened(text).as_deref(), Some("/home/user/app/src/a.h:2"));
 }
 
 #[test]
@@ -82,7 +95,10 @@ fn origin_is_preferred_over_include() {
                 /usr/include/c.h: In instantiation of ‘void f(T)’:\n\
                 src/main.cpp:9:1:   required from here\n\
                 /usr/include/c.h:4:1: error: x\n";
-    assert_eq!(opened(text).as_deref(), Some("src/main.cpp:9"));
+    assert_eq!(
+        opened(text).as_deref(),
+        Some("/home/user/app/src/main.cpp:9")
+    );
 }
 
 #[test]
@@ -172,6 +188,15 @@ fn grouped(text: &str) -> Vec<Group> {
     group(parse(text), &project())
 }
 
+/// The line that each group opens, as `path:line`.
+fn opened_by(groups: &[Group]) -> Vec<String> {
+    groups
+        .iter()
+        .filter_map(|group| group.line_to_open.as_ref())
+        .map(|target| format!("{}:{}", target.path.display(), target.line))
+        .collect()
+}
+
 #[test]
 fn error_in_a_shared_header_is_grouped() {
     let first = include_str!("fixtures/header_error.txt");
@@ -180,7 +205,7 @@ fn error_in_a_shared_header_is_grouped() {
     assert_eq!(groups.len(), 1);
     assert_eq!(groups[0].count, 2);
     assert_eq!(groups[0].diagnostic, parse(first)[0]);
-    assert_eq!(groups[0].line_to_open, groups[0].diagnostic.location);
+    assert_eq!(opened_by(&groups), ["/home/user/app/inner.h:1"]);
 }
 
 #[test]
@@ -200,11 +225,13 @@ fn same_library_error_from_different_calls_is_not_grouped() {
     let first = include_str!("fixtures/std_sort.txt");
     let second = first.replace("std_sort.cpp", "other.cpp");
     let groups = grouped(&format!("{first}{second}"));
-    let opened: Vec<_> = groups
-        .iter()
-        .map(|group| group.line_to_open.as_ref().map(|l| l.file.as_str()))
-        .collect();
-    assert_eq!(opened, [Some("std_sort.cpp"), Some("other.cpp")]);
+    assert_eq!(
+        opened_by(&groups),
+        [
+            "/home/user/app/std_sort.cpp:6",
+            "/home/user/app/other.cpp:6"
+        ]
+    );
     assert_eq!(groups[0].diagnostic.message, groups[1].diagnostic.message);
     assert_eq!(groups[0].diagnostic.location, groups[1].diagnostic.location);
 }
@@ -274,4 +301,44 @@ fn filter_keeps_the_chosen_severity_in_order() {
 fn filter_can_match_nothing() {
     let groups = grouped("a.cpp:1:1: error: x\n");
     assert!(filter(&groups, Filter::Only(Severity::Warning)).is_empty());
+}
+
+#[test]
+fn paths_are_resolved_from_the_directory_make_entered() {
+    let groups = grouped(include_str!("fixtures/subdirs.txt"));
+    // The header is printed as both `../common/broken.h` and `common/broken.h`.
+    // The two `util.cpp` errors look the same but are in different files.
+    assert_eq!(
+        opened_by(&groups),
+        [
+            "/home/user/app/subdirs/common/broken.h:1",
+            "/home/user/app/subdirs/lib/util.cpp:2",
+            "/home/user/app/subdirs/app/util.cpp:2",
+        ]
+    );
+    let counts: Vec<_> = groups.iter().map(|group| group.count).collect();
+    assert_eq!(counts, [3, 1, 1]);
+}
+
+#[test]
+fn relative_build_directory_starts_from_the_current_directory() {
+    let text = "ninja: Entering directory `out'\n\
+                ../src/a.cpp:1:1: error: x\n";
+    assert_eq!(opened(text).as_deref(), Some("/home/user/app/src/a.cpp:1"));
+}
+
+#[test]
+fn different_spellings_of_a_path_are_grouped() {
+    let groups = grouped(
+        "a.h:1:1: error: x\n\
+         ./a.h:1:1: error: x\n\
+         /home/user/app/src/../a.h:1:1: error: x\n",
+    );
+    assert_eq!(groups.len(), 1);
+    assert_eq!(groups[0].count, 3);
+}
+
+#[test]
+fn text_that_is_not_in_a_file_has_no_line_to_open() {
+    assert_eq!(opened("<command-line>:1:1: error: x\n"), None);
 }
