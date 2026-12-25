@@ -156,11 +156,12 @@ pub enum Filter {
     Only(Severity),
 }
 
-/// The groups to show, in the same order.
-pub fn filter(groups: &[Group], filter: Filter) -> Vec<&Group> {
+/// The groups to show, in the same order, each with its index in `groups`.
+pub fn filter(groups: &[Group], filter: Filter) -> Vec<(usize, &Group)> {
     groups
         .iter()
-        .filter(|group| match filter {
+        .enumerate()
+        .filter(|(_, group)| match filter {
             Filter::All => true,
             Filter::Only(severity) => group.diagnostic.severity == severity,
         })

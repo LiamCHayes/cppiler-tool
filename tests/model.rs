@@ -291,7 +291,7 @@ fn errors_sort_before_warnings_and_otherwise_keep_their_order() {
 #[test]
 fn filter_keeps_the_chosen_severity_in_order() {
     let groups = grouped(MIXED);
-    let shown = |choice| messages(filter(&groups, choice));
+    let shown = |choice| messages(filter(&groups, choice).into_iter().map(|(_, group)| group));
     assert_eq!(shown(Filter::All), ["w1", "e1", "w2", "e2"]);
     assert_eq!(shown(Filter::Only(Severity::Error)), ["e1", "e2"]);
     assert_eq!(shown(Filter::Only(Severity::Warning)), ["w1", "w2"]);

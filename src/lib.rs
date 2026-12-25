@@ -1,5 +1,6 @@
 //! Turns GCC's plain text output into structured diagnostics.
 
+pub mod app;
 pub mod diagnostic;
 pub mod list;
 pub mod model;
