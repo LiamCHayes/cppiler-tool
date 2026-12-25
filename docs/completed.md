@@ -16,5 +16,6 @@ Step numbers match the original order in `docs/plan.md`.
    - Tried on a multi-file `make` build that uses `fmt`, and updated the README. (`9846278`)
    - Tested with CMake, Ninja, Meson and GCC 16. (`a376b9a`)
    - Show the original build output, so that a failed link isn't hidden. (`8a42f92`)
-5. **Enter** (in progress).
+5. **Enter.** Open the chosen line in nvim and copy the error with its context.
    - Clipboard text: the error, its locations and chains, and the code around the line that opens. (`1cddab8`)
+   - Actions: open nvim, copy to the clipboard and return to the list. (`5fe10da`)
