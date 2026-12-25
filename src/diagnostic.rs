@@ -1,6 +1,6 @@
 //! Types shared by every component.
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Severity {
     Error,
     Warning,
@@ -8,7 +8,7 @@ pub enum Severity {
 
 /// A position as GCC printed it. Relative paths are relative to the directory
 /// the compiler ran in.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct Location {
     pub file: String,
     pub line: u32,

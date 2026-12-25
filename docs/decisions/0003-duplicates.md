@@ -9,7 +9,7 @@ The same error often appears many times in one build, for example when several f
 That is too broad for template errors. If two files misuse `std::sort` in the same way, both errors have the same message and the same location in `stl_algo.h`. Grouping them would hide one of the two calls that need fixing.
 
 ## Decision
-Group diagnostics only when the message, the location and the line to open all match.
+Group diagnostics only when the severity, the message, the location and the line to open all match. Severity is included so that an error is never hidden behind a warning.
 
 ## Alternatives
 - **Message and location only:** hides calls that need fixing, as above.

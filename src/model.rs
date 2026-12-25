@@ -1,8 +1,9 @@
-//! Decides which line of a diagnostic to open.
+//! Decides which diagnostics to show and which line of each to open.
 //!
 //! Everything here is a pure function. Facts about the file system are passed
 //! in through [`Project`].
 
+use std::collections::HashMap;
 use std::path::{Component, Path, PathBuf};
 
 use crate::diagnostic::{Diagnostic, Location};
@@ -71,6 +72,41 @@ pub fn line_to_open<'a>(diagnostic: &'a Diagnostic, project: &Project) -> Option
         .chain(&diagnostic.include_chain)
         .find(|location| project.owns(&location.file))
         .or(diagnostic.location.as_ref())
+}
+
+/// Diagnostics that need the same fix.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Group {
+    /// The first of them. The others can have different chains and notes.
+    pub diagnostic: Diagnostic,
+    pub line_to_open: Option<Location>,
+    pub count: usize,
+}
+
+/// Merges diagnostics with the same severity, message, location and line to
+/// open. Groups are in the order that their first diagnostic was printed.
+pub fn group(diagnostics: Vec<Diagnostic>, project: &Project) -> Vec<Group> {
+    let mut groups: Vec<Group> = Vec::new();
+    let mut indexes = HashMap::new();
+    for diagnostic in diagnostics {
+        let line_to_open = line_to_open(&diagnostic, project).cloned();
+        let key = (
+            diagnostic.severity,
+            diagnostic.message.clone(),
+            diagnostic.location.clone(),
+            line_to_open.clone(),
+        );
+        let index = *indexes.entry(key).or_insert(groups.len());
+        match groups.get_mut(index) {
+            Some(group) => group.count += 1,
+            None => groups.push(Group {
+                diagnostic,
+                line_to_open,
+                count: 1,
+            }),
+        }
+    }
+    groups
 }
 
 /// Removes `.` and `..` without reading the file system.

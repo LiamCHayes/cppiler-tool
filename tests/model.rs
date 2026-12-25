@@ -1,5 +1,5 @@
 use cppiler::diagnostic::Location;
-use cppiler::model::{Project, line_to_open};
+use cppiler::model::{Group, Project, group, line_to_open};
 use cppiler::parser::parse;
 
 fn project() -> Project {
@@ -166,4 +166,78 @@ fn relative_paths_start_from_the_current_directory() {
     };
     assert!(is_users_code(&project, "../src/a.h"));
     assert!(!is_users_code(&project, "generated.h"));
+}
+
+fn grouped(text: &str) -> Vec<Group> {
+    group(parse(text), &project())
+}
+
+#[test]
+fn error_in_a_shared_header_is_grouped() {
+    let first = include_str!("fixtures/header_error.txt");
+    let second = include_str!("fixtures/header_error_again.txt");
+    let groups = grouped(&format!("{first}{second}"));
+    assert_eq!(groups.len(), 1);
+    assert_eq!(groups[0].count, 2);
+    assert_eq!(groups[0].diagnostic, parse(first)[0]);
+    assert_eq!(groups[0].line_to_open, groups[0].diagnostic.location);
+}
+
+#[test]
+fn only_the_shared_header_error_is_grouped_in_a_full_build() {
+    let text = include_str!("fixtures/parallel_build.txt");
+    let groups = grouped(text);
+    assert_eq!(groups.len(), parse(text).len() - 1);
+    for group in &groups {
+        let file = group.diagnostic.location.as_ref().map(|l| l.file.as_str());
+        let expected = if file == Some("inner.h") { 2 } else { 1 };
+        assert_eq!(group.count, expected, "{group:#?}");
+    }
+}
+
+#[test]
+fn same_library_error_from_different_calls_is_not_grouped() {
+    let first = include_str!("fixtures/std_sort.txt");
+    let second = first.replace("std_sort.cpp", "other.cpp");
+    let groups = grouped(&format!("{first}{second}"));
+    let opened: Vec<_> = groups
+        .iter()
+        .map(|group| group.line_to_open.as_ref().map(|l| l.file.as_str()))
+        .collect();
+    assert_eq!(opened, [Some("std_sort.cpp"), Some("other.cpp")]);
+    assert_eq!(groups[0].diagnostic.message, groups[1].diagnostic.message);
+    assert_eq!(groups[0].diagnostic.location, groups[1].diagnostic.location);
+}
+
+#[test]
+fn different_severity_message_or_location_is_not_grouped() {
+    let groups = grouped(
+        "a.cpp:1:1: warning: x\n\
+         a.cpp:1:1: error: x\n\
+         a.cpp:1:1: error: y\n\
+         a.cpp:1:2: error: x\n",
+    );
+    assert_eq!(groups.len(), 4);
+}
+
+#[test]
+fn groups_keep_compiler_order() {
+    let groups = grouped(
+        "b.cpp:1:1: error: x\n\
+         a.cpp:1:1: error: x\n\
+         b.cpp:1:1: error: x\n",
+    );
+    let summary: Vec<_> = groups
+        .iter()
+        .map(|group| (group.diagnostic.raw.as_str(), group.count))
+        .collect();
+    assert_eq!(
+        summary,
+        [("b.cpp:1:1: error: x", 2), ("a.cpp:1:1: error: x", 1)]
+    );
+}
+
+#[test]
+fn nothing_to_group() {
+    assert!(grouped("").is_empty());
 }

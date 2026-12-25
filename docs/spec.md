@@ -8,7 +8,7 @@ A C++ developer on Linux who works in the terminal with GCC.
 
 ## Features
 1. Pipe GCC's plain text output to this tool from the terminal: `cmake --build build 2>&1 | cppiler`. Other build output is ignored, so this works whether the build tool prints diagnostics to stdout (Ninja) or stderr (Make).
-2. Group diagnostics that have the same message, location and line to open (see feature 4), with a count.
+2. Group diagnostics that have the same severity, message, location and line to open (see feature 4), with a count.
 3. Collapse notes (template and include chains) under their parent.
 4. Press Enter to open the line in the user's code that caused the error in nvim. This is the first of these that is in the user's code:
    1. The error location.

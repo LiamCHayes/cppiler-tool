@@ -1,3 +1,24 @@
+g++ -std=c++20 -Wall -fsyntax-only clean.cpp
+g++ -std=c++20 -Wall -fsyntax-only header_error_again.cpp
+In file included from outer.h:1,
+                 from header_error_again.cpp:1:
+inner.h: In function ‘int broken()’:
+inner.h:1:30: error: ‘nope’ was not declared in this scope
+    1 | inline int broken() { return nope; }
+      |                              ^~~~
+make: *** [Makefile:6: header_error_again.check] Error 1
+g++ -std=c++20 -Wall -fsyntax-only missing_header.cpp
+missing_header.cpp:1:10: fatal error: does_not_exist.h: No such file or directory
+    1 | #include "does_not_exist.h"
+      |          ^~~~~~~~~~~~~~~~~~
+compilation terminated.
+make: *** [Makefile:6: missing_header.check] Error 1
+g++ -std=c++20 -Wall -fsyntax-only constexpr_call.cpp
+constexpr_call.cpp:5:30:   in ‘constexpr’ expansion of ‘divide(1, 0)’
+constexpr_call.cpp:2:14: error: ‘(1 / 0)’ is not a constant expression
+    2 |     return a / b;
+      |            ~~^~~
+make: *** [Makefile:6: constexpr_call.check] Error 1
 g++ -std=c++20 -Wall -fsyntax-only header_error.cpp
 In file included from outer.h:1,
                  from header_error.cpp:1:
@@ -6,34 +27,6 @@ inner.h:1:30: error: ‘nope’ was not declared in this scope
     1 | inline int broken() { return nope; }
       |                              ^~~~
 make: *** [Makefile:6: header_error.check] Error 1
-g++ -std=c++20 -Wall -fsyntax-only clean.cpp
-g++ -std=c++20 -Wall -fsyntax-only own_template.cpp
-own_template.cpp: In instantiation of ‘int size_of(T) [with T = int]’:
-own_template.cpp:7:19:   required from here
-    7 |     return size_of(3);
-      |            ~~~~~~~^~~
-own_template.cpp:3:18: error: request for member ‘size’ in ‘value’, which is of non-class type ‘int’
-    3 |     return value.size();
-      |            ~~~~~~^~~~
-make: *** [Makefile:6: own_template.check] Error 1
-g++ -std=c++20 -Wall -fsyntax-only constexpr_call.cpp
-constexpr_call.cpp:5:30:   in ‘constexpr’ expansion of ‘divide(1, 0)’
-constexpr_call.cpp:2:14: error: ‘(1 / 0)’ is not a constant expression
-    2 |     return a / b;
-      |            ~~^~~
-make: *** [Makefile:6: constexpr_call.check] Error 1
-g++ -std=c++20 -Wall -fsyntax-only missing_header.cpp
-missing_header.cpp:1:10: fatal error: does_not_exist.h: No such file or directory
-    1 | #include "does_not_exist.h"
-      |          ^~~~~~~~~~~~~~~~~~
-compilation terminated.
-make: *** [Makefile:6: missing_header.check] Error 1
-g++ -std=c++20 -Wall -fsyntax-only simple_error.cpp
-simple_error.cpp: In function ‘int main()’:
-simple_error.cpp:2:12: error: ‘missing_name’ was not declared in this scope
-    2 |     return missing_name;
-      |            ^~~~~~~~~~~~
-make: *** [Makefile:6: simple_error.check] Error 1
 g++ -std=c++20 -Wall -fsyntax-only repeated.cpp
 In file included from repeated.cpp:1:
 repeated.h: In function ‘int first()’:
@@ -59,12 +52,27 @@ repeated.h:4:19: error: request for member ‘length’ in ‘value’, which is
     4 |     int b = value.length();
       |             ~~~~~~^~~~~~
 make: *** [Makefile:6: repeated.check] Error 1
+g++ -std=c++20 -Wall -fsyntax-only own_template.cpp
+own_template.cpp: In instantiation of ‘int size_of(T) [with T = int]’:
+own_template.cpp:7:19:   required from here
+    7 |     return size_of(3);
+      |            ~~~~~~~^~~
+own_template.cpp:3:18: error: request for member ‘size’ in ‘value’, which is of non-class type ‘int’
+    3 |     return value.size();
+      |            ~~~~~~^~~~
+make: *** [Makefile:6: own_template.check] Error 1
 g++ -std=c++20 -Wall -fsyntax-only inlined.cpp
 g++ -std=c++20 -Wall -fsyntax-only warning.cpp
 warning.cpp: In function ‘int main()’:
 warning.cpp:2:9: warning: unused variable ‘unused’ [-Wunused-variable]
     2 |     int unused = 1;
       |         ^~~~~~
+g++ -std=c++20 -Wall -fsyntax-only simple_error.cpp
+simple_error.cpp: In function ‘int main()’:
+simple_error.cpp:2:12: error: ‘missing_name’ was not declared in this scope
+    2 |     return missing_name;
+      |            ^~~~~~~~~~~~
+make: *** [Makefile:6: simple_error.check] Error 1
 g++ -std=c++20 -Wall -fsyntax-only std_sort.cpp
 In file included from /usr/include/c++/15/algorithm:63,
                  from std_sort.cpp:1:

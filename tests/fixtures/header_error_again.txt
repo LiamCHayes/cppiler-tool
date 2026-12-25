@@ -1,0 +1,6 @@
+In file included from outer.h:1,
+                 from header_error_again.cpp:1:
+inner.h: In function ‘int broken()’:
+inner.h:1:30: error: ‘nope’ was not declared in this scope
+    1 | inline int broken() { return nope; }
+      |                              ^~~~

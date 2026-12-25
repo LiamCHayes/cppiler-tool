@@ -229,6 +229,7 @@ fn parallel_build_matches_compiling_each_file_alone() {
         include_str!("fixtures/warning.txt"),
         include_str!("fixtures/missing_header.txt"),
         include_str!("fixtures/header_error.txt"),
+        include_str!("fixtures/header_error_again.txt"),
         include_str!("fixtures/own_template.txt"),
         include_str!("fixtures/constexpr_call.txt"),
         STD_SORT,
@@ -238,7 +239,7 @@ fn parallel_build_matches_compiling_each_file_alone() {
     .flat_map(|text| parse(text))
     .collect();
     // inlined.cpp has no warning here because the Makefile doesn't optimize.
-    assert_eq!(found.len(), 12);
+    assert_eq!(found.len(), 13);
     assert_eq!(found.len(), alone.len());
     for diagnostic in &found {
         let index = alone
