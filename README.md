@@ -87,7 +87,7 @@ The exit status is 1 if there are errors and 0 otherwise.
 | Compiler | Status |
 |---|---|
 | GCC 15 | Supported |
-| GCC 16 | Not yet tested |
+| GCC 16 | Supported, tested with a pre-release version |
 | Other GCC versions | Not tested |
 | Clang, MSVC | Not supported |
 

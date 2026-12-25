@@ -342,3 +342,50 @@ fn include_chain_is_not_inherited_from_another_directory() {
     assert_eq!(found[0].include_chain, [included_at("main.cpp", 1)]);
     assert!(found[1].include_chain.is_empty());
 }
+
+#[test]
+fn gcc_16_nested_layout_has_the_chain_and_notes() {
+    let found = only(include_str!("fixtures/gcc16_std_sort.txt"));
+    let header = "/usr/include/c++/16/bits/stl_algo.h";
+    assert_eq!(found.location, Some(at(header, 1914, 50)));
+    assert_eq!(
+        origins(&found),
+        [at(header, 4827, 18), at("std_sort.cpp", 6, 14)]
+    );
+    let depths: Vec<_> = found.notes.iter().map(|note| note.depth).collect();
+    assert_eq!(depths, [1, 2, 3, 4, 2, 3, 4]);
+    assert_eq!(
+        found.notes[1].location,
+        Some(at("/usr/include/c++/16/bits/stl_iterator.h", 620, 5))
+    );
+}
+
+// GCC 16 puts the reasons for an error inside it, even when they are errors.
+#[test]
+fn gcc_16_nested_error_stays_with_its_parent() {
+    let found = parse(include_str!("fixtures/gcc16_nested_context.txt"));
+    let messages: Vec<_> = found.iter().map(|d| d.message.as_str()).collect();
+    assert_eq!(
+        messages,
+        [
+            "no matching function for call to ‘measure(int)’",
+            "no matching function for call to ‘get(Empty)’"
+        ]
+    );
+    let reason = found[1].notes.last().expect("the error has notes");
+    assert_eq!(
+        reason.message,
+        "error: no type named ‘type’ in ‘struct Empty’"
+    );
+    assert_eq!(reason.location, Some(at("nested_context.cpp", 8, 18)));
+    assert_eq!(reason.depth, 4);
+}
+
+#[test]
+fn ninja_directory_is_recorded() {
+    let lib = Some("subdirs/lib".to_string());
+    assert_eq!(
+        directories(include_str!("fixtures/ninja.txt")),
+        [lib.clone(), lib]
+    );
+}

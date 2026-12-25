@@ -1,0 +1,14 @@
+ninja: Entering directory `subdirs/lib'
+[1/1] g++ -std=c++20 -Wall -fsyntax-only util.cpp
+FAILED: [code=1] util 
+g++ -std=c++20 -Wall -fsyntax-only util.cpp
+In file included from util.cpp:1:
+../common/broken.h: In function ‘int shared()’:
+../common/broken.h:1:30: error: ‘missing_in_header’ was not declared in this scope
+    1 | inline int shared() { return missing_in_header; }
+      |                              ^~~~~~~~~~~~~~~~~
+util.cpp: In function ‘int util()’:
+util.cpp:2:21: error: ‘missing_in_util’ was not declared in this scope
+    2 | int util() { return missing_in_util; }
+      |                     ^~~~~~~~~~~~~~~
+ninja: build stopped: subcommand failed.

@@ -1,0 +1,4 @@
+rule check
+  command = g++ -std=c++20 -Wall -fsyntax-only $in
+
+build util: check util.cpp

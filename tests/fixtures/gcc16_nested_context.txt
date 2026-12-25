@@ -1,0 +1,47 @@
+nested_context.cpp: In function ‘int main()’:
+nested_context.cpp:13:12: error: no matching function for call to ‘measure(int)’
+   13 |     measure(3);
+      |     ~~~~~~~^~~
+  • there is 1 candidate
+    • candidate 1: ‘template<class T>  requires  Sized<T> void measure(T)’
+      nested_context.cpp:5:6:
+          5 | void measure(T) {}
+            |      ^~~~~~~
+      • template argument deduction/substitution failed:
+        • constraints not satisfied
+          • nested_context.cpp: In substitution of ‘template<class T>  requires  Sized<T> void measure(T) [with T = int]’:
+          • required from here
+            nested_context.cpp:13:12:   
+               13 |     measure(3);
+                  |     ~~~~~~~^~~
+          • required for the satisfaction of ‘Sized<T>’ [with T = int]
+            nested_context.cpp:2:9:   
+                2 | concept Sized = requires(T t) { t.size(); };
+                  |         ^~~~~
+          • in requirements with ‘T t’ [with T = int]
+            nested_context.cpp:2:17:   
+                2 | concept Sized = requires(T t) { t.size(); };
+                  |                 ^~~~~~~~~~~~~~~~~~~~~~~~~~~
+          • the required expression ‘t.size()’ is invalid
+            nested_context.cpp:2:39:
+                2 | concept Sized = requires(T t) { t.size(); };
+                  |                                 ~~~~~~^~
+          • set ‘-fconcepts-diagnostics-depth=’ to at least 2 for more detail
+nested_context.cpp:14:8: error: no matching function for call to ‘get(Empty)’
+   14 |     get(Empty{});
+      |     ~~~^~~~~~~~~
+  • there is 1 candidate
+    • candidate 1: ‘template<class T> typename T::type get(T)’
+      nested_context.cpp:8:18:
+          8 | typename T::type get(T) { return {}; }
+            |                  ^~~
+      • template argument deduction/substitution failed:
+        • nested_context.cpp: In substitution of ‘template<class T> typename T::type get(T) [with T = Empty]’:
+        • required from here
+          nested_context.cpp:14:8:   
+             14 |     get(Empty{});
+                |     ~~~^~~~~~~~~
+        • error: no type named ‘type’ in ‘struct Empty’
+          nested_context.cpp:8:18:
+              8 | typename T::type get(T) { return {}; }
+                |                  ^~~

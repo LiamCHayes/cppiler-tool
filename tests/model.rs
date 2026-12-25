@@ -63,6 +63,7 @@ fn std_sort_opens_the_users_call() {
     for text in [
         include_str!("fixtures/std_sort.txt"),
         include_str!("fixtures/nested.txt"),
+        include_str!("fixtures/gcc16_std_sort.txt"),
     ] {
         assert_eq!(
             opened(text).as_deref(),
@@ -341,4 +342,15 @@ fn different_spellings_of_a_path_are_grouped() {
 #[test]
 fn text_that_is_not_in_a_file_has_no_line_to_open() {
     assert_eq!(opened("<command-line>:1:1: error: x\n"), None);
+}
+
+#[test]
+fn paths_are_resolved_from_the_directory_ninja_entered() {
+    assert_eq!(
+        opened_by(&grouped(include_str!("fixtures/ninja.txt"))),
+        [
+            "/home/user/app/subdirs/common/broken.h:1",
+            "/home/user/app/subdirs/lib/util.cpp:2",
+        ]
+    );
 }
