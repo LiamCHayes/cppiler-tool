@@ -14,8 +14,8 @@ error: no match for ‘operator-’ (operand types are ‘std::_List_iterator<in
 1 error, 0 warnings
 ```
 
-> **Early development:** the interactive list, which will open errors in nvim, isn't
-> built yet.
+> **Early development:** opening an error in nvim and copying it to the clipboard
+> aren't built yet.
 
 ## Install
 
@@ -43,6 +43,24 @@ work the same way:
 make 2>&1 | cppiler
 ninja -C build 2>&1 | cppiler
 g++ -c main.cpp 2>&1 | cppiler
+```
+
+When the build finishes, the errors open in an interactive list:
+
+| Key | Action |
+|---|---|
+| `j` / `k`, down / up | Next / previous error |
+| `g` / `G` | First / last error |
+| `Space` | Show or hide the details: full message, include and template chains, notes |
+| `Ctrl-d` / `Ctrl-u` | Scroll half a screen |
+| `f` | Show everything, only errors or only warnings |
+| `q`, `Ctrl-c` | Quit |
+
+To get plain text instead, pipe or redirect the output:
+
+```sh
+cmake --build build 2>&1 | cppiler | less
+cmake --build build 2>&1 | cppiler > errors.txt
 ```
 
 You can also read a saved build log:

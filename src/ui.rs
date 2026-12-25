@@ -17,7 +17,6 @@ use crate::list::{position, totals};
 use crate::model::{Filter, Group, Project};
 
 const INDENT: &str = "    ";
-const KEYS: &str = "j/k move  space expand  f filter  q quit";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Scroll {
@@ -113,7 +112,8 @@ fn status_line(app: &App, width: usize) -> Line<'static> {
         Filter::Only(Severity::Error) => "errors",
         Filter::Only(Severity::Warning) => "warnings",
     };
-    let text = format!("{} | showing {filter} | {KEYS}", totals(app.groups()));
+    let totals = totals(app.groups());
+    let text = format!("{totals} | j/k move  space expand  f filter: {filter}  q quit");
     Line::styled(cut_end(&text, width), Modifier::DIM)
 }
 

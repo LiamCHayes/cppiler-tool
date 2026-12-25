@@ -87,7 +87,7 @@ fn collapsed_entries_show_the_message_and_line_to_open() {
             "  warning: careful",
             "    a.cpp:1:2",
             "",
-            "1 error, 1 warning | showing all | j/k move  space expand  f filter  q quit",
+            "1 error, 1 warning | j/k move  space expand  f filter: all  q quit",
         ]
     );
 }
@@ -261,7 +261,7 @@ fn filter_that_matches_nothing_says_so() {
         [
             "Nothing matches this filter.",
             "",
-            "0 errors, 1 warning | showing errors | j/k move  space expand  f filter  q quit",
+            "0 errors, 1 warning | j/k move  space expand  f filter: errors  q quit",
         ]
     );
     screen.act(Action::NextFilter);
@@ -299,4 +299,18 @@ fn any_terminal_size_works() {
             screen.lines();
         }
     }
+}
+
+#[test]
+fn status_line_fits_in_80_columns() {
+    let warnings: String = (0..120)
+        .map(|n| format!("b.cpp:{}:1: warning: w\n", n + 1))
+        .collect();
+    let mut screen = Screen::new(&format!("{}{warnings}", errors(12)), 80, 3);
+    screen.act(Action::NextFilter);
+    screen.act(Action::NextFilter);
+    assert_eq!(
+        screen.lines()[2],
+        "12 errors, 120 warnings | j/k move  space expand  f filter: warnings  q quit"
+    );
 }

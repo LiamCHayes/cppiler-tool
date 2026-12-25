@@ -12,3 +12,4 @@ Step numbers match the original order in `docs/plan.md`.
 4. **Interactive list** (in progress).
    - State: the selection, expanded entries and filter. (`1b062d1`)
    - Drawing and scrolling, with `ratatui`. (`ac9c13e`)
+   - Terminal: keys, choosing between the two lists, and restoring the terminal. (`2983197`)
